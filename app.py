@@ -63,16 +63,25 @@ def load_voice_model():
     )
 
 
+
 @st.cache_resource
 def load_image_model():
-    # Use float16 on NVIDIA GPU; standard float32 on laptop CPU
     if torch.cuda.is_available():
-        return AutoPipelineForText2Image.from_pretrained(
+        pipe = AutoPipelineForText2Image.from_pretrained(
             "stabilityai/sd-turbo",
             torch_dtype=torch.float16,
             variant="fp16",
-        ).to("cuda")
-    return AutoPipelineForText2Image.from_pretrained("stabilityai/sd-turbo")
+        )
+        pipe = pipe.to("cuda")
+    else:
+        pipe = AutoPipelineForText2Image.from_pretrained(
+            "stabilityai/sd-turbo",
+            torch_dtype=torch.float32,
+        )
+        pipe.enable_attention_slicing()
+
+    return pipe
+
 
 
 # ---------------------------------------------------------
